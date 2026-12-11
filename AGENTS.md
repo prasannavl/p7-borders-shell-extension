@@ -64,6 +64,12 @@
   only for prepared inputs and `--no-link` when nothing is retained. No result
   links inside build or cache directories: they pin store paths.
 
+### Plans and parallel work
+
+- Follow the [TODO spec](.agents/plans/README.md#todo-spec). Use
+  `.agents/plans/TODO.md` for the index and `<plan>/TODO.md` for live work and
+  verification. Only the coordinator reconciles shared plan state.
+
 <!-- END common -->
 
 <!-- BEGIN repo-specific -->
