@@ -8,6 +8,33 @@
 
 - **Source of truth.** Live source, tests and executed results outrank dated
   prose. Follow the repository's planning entry point where it has one.
+- **Simple, reusable primitives.** Keep primitives small, clear, and composable.
+  Put each in the layer that owns it and reuse it across libraries and
+  consumers. Prefer direct APIs and abstractions that add no runtime cost where
+  practical. Avoid parallel implementations; generalize when it simplifies the
+  design or gives a likely extension a clean path without adding needless
+  complexity.
+- **Performance without maintenance debt.** Favor a simple, intuitive
+  high-performance design when one exists. Take easy wins in allocations,
+  copies, or dispatch where they matter. Otherwise choose the simplest correct
+  design and optimize measured hot paths without making the rest harder to
+  maintain.
+- **Batch checks for substantial changes.** Assemble related changes, including
+  parallel contributions, before running the combined gates. Use a small set of
+  meaningful behavior, numerical, and lifetime regressions as applicable; reuse
+  existing tests and fixtures. Run narrow checks during implementation for
+  concrete blockers or risks, not a separate build, test, review, evidence, or
+  acceptance cycle for every binding, reader, helper, layer, or commit. After
+  fixes, rerun affected coverage; repeat broad checks when the change or a
+  required gate calls for it.
+- **Don’t overengineer tests, checks, pins, or evidence.** Prefer simple, direct
+  tests that exercise real behavior. Reuse existing end-to-end checks, fixtures,
+  and results where they still apply. Add coverage for a concrete bug, changed
+  behavior, or uncovered contract; don’t build new harnesses, fixture matrices,
+  or per-helper proofs unless simpler checks can’t cover a real gap. Record what
+  ran, what passed, and what remains unverified. Don’t create snapshots, hashes,
+  pins, or receipts just to document progress; pin exact identities when
+  correctness, reproducibility, or a fair comparison depends on them.
 - **XDG paths.** Where the project owns user config, data, cache or state,
   resolve it under `$XDG_*_HOME/abird/<project>` — an absolute XDG base, falling
   back to `HOME` when unset. No legacy or alternate root.
