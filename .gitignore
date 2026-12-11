@@ -1,2 +1,4 @@
 /schemas/*.compiled
 /dist/
+/.cache/
+**/node_modules/

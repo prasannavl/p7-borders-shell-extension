@@ -1,4 +1,76 @@
-# GNOME Extension that adds window borders to windows based on config efficiently
+# AGENTS.md
+
+<!-- BEGIN common -->
+
+## Common
+
+### Shared conventions
+
+- **Source of truth.** Live source, tests and executed results outrank dated
+  prose. Follow the repository's planning entry point where it has one.
+- **XDG paths.** Where the project owns user config, data, cache or state,
+  resolve it under `$XDG_*_HOME/abird/<project>` — an absolute XDG base, falling
+  back to `HOME` when unset. No legacy or alternate root.
+- **Shared `.gitignore`.** Keep shared blocks mechanical; place repo-specific
+  entries after them.
+- **Preserve other work.** Never revert or overwrite changes you did not make.
+- **Owned changes only.** Commit only the paths you changed for the request.
+  Before committing, inspect `git diff --cached --stat`; if it lists files you
+  did not touch, stop and ask — unless the user explicitly asked you to include
+  them.
+- **Ownership.** Do not edit another owner's plan or worktree unless the user
+  explicitly asks. Follow the repository's rules for reconciling shared plans.
+- **Clean pushes.** Do not push from a dirty worktree unless the user explicitly
+  asked to include those changes; otherwise commit/stash your own change first,
+  or push from a clean temporary worktree.
+- **Terse writing.** Keep code comments and docs succinct. Comments need not be
+  full sentences; prefer symbols and fragments unless the user asked for an
+  explanation or the topic is design-level or otherwise complex. Prefer bullets
+  and engineering focus over prose in other docs.
+- **Terse output.** Keep replies short and on point, preferably bulleted; avoid
+  prose unless the user asked for an explanation. Be terse without dropping
+  detail.
+- **Git safety.** Commits are signed; never disable signing. Never push,
+  force-push, tag, publish, deploy, or run destructive operations — history
+  rewrite, `reset --hard`, branch deletion, or touching another agent's staged
+  or uncommitted work — without explicit user confirmation for each action. A
+  request to "commit" or "apply" is not authorization to push.
+
+### Worktrees and scratch
+
+- Add a linked worktree only when isolation is needed and repository rules allow
+  it.
+- Scratch: gitignored `.cache/` in either checkout; a short real temp path only
+  when required. Budget 100 GB per repo across checkouts, check host headroom,
+  and measure by free-space delta (`du` overcounts shared extents).
+- Own your space: keep needed results, clear disposable scratch at closeout even
+  below budget, and when retiring a handed-off worktree with no unique work
+  delete its dedicated scratch/build tree under repo rules. Keep the primary
+  checkout's normal build outputs.
+- Any agent may delete a whole named `.cache/` tree idle >7 days after verifying
+  path and inactivity (mtime alone isn't proof); never prune single files or
+  `.cache/` itself, and leave active, retained or project-managed state. If
+  nothing is safe, stop adding scratch and report it.
+
+### Common language and tooling
+
+#### Store hygiene (Nix)
+
+- Refs: use `.#attr`, `/abs/repo#attr`, `git+file:///abs/repo` (pin `rev` for
+  exact snapshots) or the flake's `self`. Never pass a live checkout to
+  `builtins.getFlake` (`"/abs/repo"`, `"path:/abs/repo"`, `(toString ./.)`) or
+  use CLI `path:` on one: the path fetcher copies the entire tree, including
+  ignored files and generated output, even offline or in a dry run. Use `path:`
+  only for prepared inputs and `--no-link` when nothing is retained. No result
+  links inside build or cache directories: they pin store paths.
+
+<!-- END common -->
+
+<!-- BEGIN repo-specific -->
+
+## Repository
+
+GNOME Shell extension that adds configurable window borders.
 
 - `common/` contains code shared by the Shell extension and preferences:
   application config rules and validation, border-state policy, and GSettings
@@ -52,7 +124,12 @@ Programming styles:
 - Lightweight optional chaining and nullish fallbacks are fine; scrutinize
   defenses that require additional branching, state, or exception handling.
 
-### Operations
+### Repository language and tooling
+
+- Runtime: GNOME Shell JavaScript (GJS/Mutter). Keep pure logic independent of
+  Shell APIs so it can run in Deno tests.
+- Use `nix develop`; `make lint`, `make test` and `make pack` are the local
+  lint, test and packaging entry points.
 
 #### Update version
 
@@ -62,3 +139,5 @@ Programming styles:
   - Add a new entry to change log with the current date and version info
   - Once all of this is done, stage all the changes, and ask me if we can commit
     with the message "Update version: <version-number>"
+
+<!-- END repo-specific -->
