@@ -12,11 +12,11 @@ change history.
 
 ```text
 .agents/plans/
-  README.md               spec and local planning guidance
-  TODO.md                 index: Active / Icebox / Closed
-  <plan>/README.md        scope, owners, design and references
-  <plan>/TODO.md          base, committed work, open work and checks
-  <plan>/HISTORY.md       optional append-only chronology
+  README.md              shared planning spec
+  TODO.md                index: Active / Icebox / Closed
+  <plan>/README.md       scope, owners, design, decisions and research
+  <plan>/TODO.md         base, committed work, open work and checks
+  <plan>/HISTORY.md      optional append-only chronology
 ```
 
 Use one directory per plan. Keep its ID stable across priority changes, closeout
@@ -41,16 +41,17 @@ incident coordinator.
 
 ## Closed
 
-- [x] <plan> — <closing-sha> — <date>
+- [x] <plan> — <closing-sha> — <date> — [record](<plan>/TODO.md)
 ```
 
 `[ ]` open · `[~]` active · `[!]` blocked · `[x]` done.
 
 ### Plan — `README.md`
 
-Start with `Author:`, `Co-authors:` and `Owner:` as applicable. State the scope
-and why it matters. Add design, decisions and references as needed; split out
-large sections and link them. Keep live status in the TODO.
+Start with `Author:`, `Co-authors:` and `Owner:` as applicable. State what the
+plan covers and why. Add design, decisions, research and references as needed;
+split out large sections and link them from the plan README. Keep live status in
+the TODO.
 
 ### Plan — `TODO.md`
 
@@ -80,9 +81,9 @@ Base: `<sha>`
 - Record actual commands and results. Do not count static checks as runtime
   evidence, or partial runs as full passes. Failed, blocked, and unrun checks
   stay open.
-- Close only when no work remains and required gates passed. Record the closing
-  commit and date in the index. For long plans, link any archived completed
-  sections from the live TODO.
+- Close only when no work remains and required gates passed. Put the closing
+  commit, date and record link under **Closed** in the index. Closeout does not
+  move files. See [archive policy](../../AGENTS.md#archive-consolidation).
 
 ### History — optional `HISTORY.md`
 
