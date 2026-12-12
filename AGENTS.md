@@ -203,7 +203,7 @@ Programming styles:
   - Inside a `nix develop` env, run `make fmt`, `make clean` and `make pack`
   - Then increment the version in `metadata.json`
   - Add a new entry to change log with the current date and version info
-  - Once all of this is done, stage all the changes, and ask me if we can commit
-    with the message "Update version: <version-number>"
+  - Stage only the version update's changes and ask before a signed commit with
+    the message `Update version: <version-number>`.
 
 <!-- END repo-specific -->
