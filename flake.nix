@@ -106,6 +106,7 @@
       });
 
     devShells = forAllSystems (system: let
+      worktree = import ./nix/worktree {inherit pkgs;};
       pkgs = pkgsFor system;
       commonPackages = commonPackagesFor pkgs;
       formatterPkgs = formatterPkgsFor pkgs;
@@ -117,30 +118,36 @@
           export XDG_DATA_DIRS="$GSETTINGS_SCHEMAS_PATH''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
         fi
       '';
-      versionShells = nixpkgs.lib.mapAttrs (
-        _name: source: let
-          versionPkgs = import source {inherit system;};
-          gnomeShell = versionPkgs.gnome-shell or versionPkgs.gnome.gnome-shell;
-        in
-          versionPkgs.mkShell {
-            packages = [
-              versionPkgs.gjs
-              versionPkgs.glib
-              versionPkgs.libadwaita
-              gnomeShell
-            ];
-            shellHook = ''
-              export GNOME_SHELL_STORE=${gnomeShell}
-              export GNOME_SHELL_EXTENSIONS_RESOURCE=${gnomeShell}/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource
-              ${schemaPathHook}
-            '';
-          }
-      ) versionNixpkgs;
+      versionShells =
+        nixpkgs.lib.mapAttrs (
+          _name: source: let
+            versionPkgs = import source {inherit system;};
+            gnomeShell = versionPkgs.gnome-shell or versionPkgs.gnome.gnome-shell;
+          in
+            versionPkgs.mkShell {
+              packages = [
+                worktree
+                versionPkgs.gjs
+                versionPkgs.glib
+                versionPkgs.libadwaita
+                gnomeShell
+              ];
+              shellHook = ''
+                ${worktree.shellHook}
+                export GNOME_SHELL_STORE=${gnomeShell}
+                export GNOME_SHELL_EXTENSIONS_RESOURCE=${gnomeShell}/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource
+                ${schemaPathHook}
+              '';
+            }
+        )
+        versionNixpkgs;
     in
-      versionShells // {
+      versionShells
+      // {
         default = pkgs.mkShell {
-          packages = commonPackages ++ formatterPkgs ++ [pkgs.gjs];
+          packages = commonPackages ++ formatterPkgs ++ [worktree pkgs.gjs];
           shellHook = ''
+            ${worktree.shellHook}
             shellGiPath=$(nix-store -qR ${pkgs.gnome-shell} | while IFS= read -r dependency; do
               find "$dependency/lib" -maxdepth 3 -type f -name '*.typelib' -printf '%h\n' 2>/dev/null
             done | sort -u | paste -sd:)
